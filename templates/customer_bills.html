@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Account | OWL STORE</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='banking.css') }}"></head><body class="customer-home"><main class="container"><div class="top"><a class="brand" href="{{ url_for('home') }}">🦉 OWL STORE <small>ULTIMATE</small></a><a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}">{{ 'Dashboard' if session.get('user_id') else 'Admin / Staff Login' }}</a></div><section class="banking-hero landing-hero"><div class="eyebrow">OWL STORE • CUSTOMER SERVICES</div><h1>Your bills. One simple place.</h1><p>Find invoices, pay outstanding bills and manage your EMI plans.</p></section><div class="panel">
+<h1>Customer Account</h1><p>Sign in to access your wallet and complete billing history.</p>
+{% if not wallet %}<form method="post" action="{{ url_for('customer_login') }}">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+<label for="phone">Mobile number</label>
+<input id="phone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national" required>
+{% if not otp_enabled %}<label>Password</label><input type="password" name="password" required>{% endif %}<button type="submit">{{ "Send OTP" if otp_enabled else "Sign in" }}</button></form>{% else %}<h2>OWL Wallet · ₹{{ wallet.balance | rupees }}</h2><p>{{ wallet.mobile }}</p><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button>Sign out</button></form>{% if session.get("otp_verified") %}<form method="post" action="{{ url_for('customer_password') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><label>Set backup password</label><input type="password" name="password" minlength="12" required><button>Save password</button></form>{% endif %}{% endif %}
+{% for category, message in get_flashed_messages(with_categories=true) %}<p class="error">{{ message }}</p>{% endfor %}
+{% if matches is not none %}
+<h2>Your billing history</h2>
+{% if matches %}
+{% for bill in matches %}<div class="bill">
+<strong>Bill {{ bill.order_no }}</strong><p>Created: {{ bill.created_at.strftime('%d %b %Y') }}<br>
+Amount: ₹{{ bill.total | rupees }}<br><span class="status">Status: {{ bill.status | replace('_',' ') }}</span></p>
+<a class="pay" href="{{ url_for('customer_emi', token=bill.public_token) if bill.status in ('EMI_PLAN','FORECLOSED') else url_for('invoice', token=bill.public_token) }}">{% if bill.status == 'PAID' %}View Bill{% else %}View &amp; Pay{% endif %}</a>
+</div>{% endfor %}
+{% else %}<p>No matching bills found. Check the number used during billing.</p>{% endif %}
+{% endif %}
+<p><a href="{{ url_for('customer_bills') }}">Find &amp; pay bills without signing in</a></p>
+</div></main></body></html>

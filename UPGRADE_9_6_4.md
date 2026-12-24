@@ -1,0 +1,5 @@
+# OWL STORE 9.6.4 Automatic Sound Edition
+Based on uploaded 9.6.3. No backend, gateway, database or environment changes.
+Deploy all files to the existing GitHub repository and redeploy the existing Render service.
+Sound is always requested automatically, preloaded, and unlocked on ordinary interaction. No audio controls or messages. OWL Signature WAV is bundled. Verified payment triggers the existing animation and sound; duplicate audio is suppressed per order per tab session. Blocked sounds expire after 15 seconds rather than playing stale confirmations.
+Chrome may block audio after navigation or on unattended startup. For a dedicated Windows terminal, close Chrome and launch a dedicated profile with --autoplay-policy=no-user-gesture-required (Chrome command-line behavior can vary). Alternatively use managed Chrome AutoplayAllowlist for https://owldigital.shop. Site sound permission alone is not an autoplay guarantee. Do not disable browser security generally. Test both Cashfree modal and PayU return with a verified small payment before relying on audio.

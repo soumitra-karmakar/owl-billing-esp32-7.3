@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}
+<link rel="stylesheet" href="{{url_for('static',filename='digital-bill.css')}}">
+<section class="digital-bill"><header class="digital-heading"><h1>Digital bill</h1><p>{{order.order_no}} · 4 × 6 inch</p></header>
+{% for page in pages %}<img class="receipt-page" src="data:image/png;base64,{{page}}" alt="OWL STORE bill, page {{loop.index}} of {{pages|length}}. Total ₹{{order.total|rupees}}. {{order.status}}" width="864" height="1296">{% endfor %}
+<div class="bill-actions">
+{% if payable %}<a class="digital-pay" href="{{url_for('checkout',token=order.public_token)}}"><span>Pay Now · ₹{{order.total|rupees}}</span><span aria-hidden="true">→</span></a><p>Continue to secure payment options</p>
+{% elif order.status=='PAYMENT_REPORTED' %}<p>Payment reported — awaiting verification.</p>
+{% elif locked and order.status!='PAID' %}<p>Installment locked. Pay the earliest outstanding EMI first.</p>{% endif %}
+<a class="digital-download" href="{{url_for('shared_bill_pdf',token=share_token)}}">Download PDF</a>
+<button type="button" class="digital-download" id="shareBill" data-link="{{url_for('sms_bill_link',token=share_token,_external=True)}}">Share Bill</button><p id="shareStatus" role="status"></p><script src="{{url_for('static',filename='share-bill.js')}}"></script></div></section><script src="{{url_for('static',filename='checkout-live.js')}}" data-status="{{url_for('public_payment_status',token=order.public_token)}}" data-initial="{{order.status}}"></script>{% endblock %}

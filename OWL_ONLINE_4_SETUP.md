@@ -1,0 +1,6 @@
+# OWL ONLINE 4.0 (untested integration)
+Deploy website using existing start command `sh start.sh` and existing Neon database. Back up first. Keep SECRET_KEY unchanged. Set RFID_REQUIRED=1, RFID_DEVICE_SECRET (existing strong secret), OWL_OTP_MOBILE=+91 followed by your 10-digit mobile number in Render. Start script creates the new OTP table. Existing admin-only RFID policy remains.
+
+Open firmware/OWL_ONLINE_4_0/OWL_ONLINE_4_0.ino after extracting all files. Edit security_config.h with the same device secret. Arduino ESP32 core 2.0.17; install ArduinoJson 6, MFRC522, Adafruit GFX and SSD1306. Huge APP partition. Connect device to internet Wi-Fi using its existing dashboard. TLS uses inherited CA bundle; NTP must work. SMS uses SIM800L, no external API. No music or Bluetooth. GPIO RC522 SS5 SCK18 MOSI23 MISO19 RST22, OLED 32/33/17/16/21, GSM RX26 TX25 with level shifting. Common ground, separate GSM supply.
+
+Test in staging: password then RFID or OTP; incorrect/expired/reused OTP, lockdown, SMS failure, network loss, existing billing. OTP SMS is attempted once per request per device boot; restart can resend. Existing GSM history is RAM-only. Network polling can temporarily delay GSM processing. No compiler or live hardware validation performed. Change default local dashboard credentials. OTP destination is one server-configured admin number.
